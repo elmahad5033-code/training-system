@@ -1,0 +1,41 @@
+# Render blueprint for the free external deployment.
+# Web service: free plan, free *.onrender.com subdomain, free HTTPS.
+# Database and file storage are external free services (Neon + Supabase),
+# so no paid Render disk or Render Postgres expiry applies.
+services:
+  - type: web
+    name: mahad-training
+    env: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      # Neon (or Supabase) Postgres connection string — set in dashboard.
+      - key: DATABASE_URL
+        sync: false
+      # Supabase project URL, e.g. https://abcd1234.supabase.co
+      - key: SUPABASE_URL
+        sync: false
+      # Supabase service_role key (Storage writes) — set in dashboard.
+      - key: SUPABASE_SERVICE_KEY
+        sync: false
+      # Private Storage bucket name (create it in Supabase first).
+      - key: SUPABASE_BUCKET
+        value: institute-files
+      # First-run staff accounts — OPTIONAL, one of two ways (see the
+      # Arabic guide): set these two BEFORE the first deploy (each at
+      # least 12 characters, strong and unique) and the accounts are
+      # created from them at first run; or leave them unset and create
+      # the accounts from the one-time setup screen on first open.
+      # There are no default passwords in this package.
+      - key: INITIAL_SALEM_PASSWORD
+        sync: false
+      - key: INITIAL_MANAGER_PASSWORD
+        sync: false
+      # Sessions expire after 7 days at most.
+      - key: SESSION_DAYS
+        value: "7"
+      # Signs the short-lived local /files download links (only used
+      # when Supabase Storage is not configured). Render generates it.
+      - key: FILE_LINK_SECRET
+        generateValue: true
